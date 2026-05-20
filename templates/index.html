@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segurança em Sistemas Embarcados - Dashboard de IA</title>
+    <!-- Bootstrap 5 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Folha de estilo customizada -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Header da Aplicação -->
+    <header class="cyber-header mb-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <div>
+                <h1 class="cyber-title mb-0">Security AI Dashboard</h1>
+                <p class="text-secondary mb-0">Classificação de Tráfego de Rede em Sistemas Embarcados</p>
+            </div>
+            <div class="text-md-end mt-2 mt-md-0">
+                <span class="badge bg-secondary">Trabalho Acadêmico de IA</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Apresentação do Projeto -->
+        <section class="glass-card mb-4">
+            <h2 class="text-neon-cyan mb-3">Estudo Comparativo de Modelos: Adaline vs MLP</h2>
+            <p class="text-light">
+                Este projeto tem como objetivo treinar e comparar dois modelos de Redes Neurais para detecção de anomalias e intrusões (Ataques vs Tráfego Normal) em sistemas embarcados. 
+                Utilizamos a base de dados <code class="text-neon-purple">embedded_system_network_security_dataset.csv</code> para avaliar o desempenho de:
+            </p>
+            <ul>
+                <li><strong>Adaline (Adaptive Linear Neuron)</strong>: Implementado manualmente do zero utilizando a <em>Regra Delta</em> para atualização de pesos.</li>
+                <li><strong>Multilayer Perceptron (MLP)</strong>: Implementado via <em>Scikit-Learn</em>, contendo camadas ocultas e treinamento por retropropagação (backpropagation).</li>
+            </ul>
+        </section>
+
+        <!-- Painel de Performance (Dashboard) -->
+        {% if metrics %}
+        <section class="glass-card mb-4" id="dashboard-section">
+            <h2 class="text-neon-purple mb-4">Painel de Performance dos Modelos</h2>
+            
+            <div class="row mb-4">
+                <!-- Tabela de Métricas -->
+                <div class="col-lg-12">
+                    <div class="table-responsive">
+                        <table class="table table-cyber table-hover text-center align-middle">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="text-start">Modelo</th>
+                                    <th scope="col">Acurácia</th>
+                                    <th scope="col">Precisão</th>
+                                    <th scope="col">Recall (Sensibilidade)</th>
+                                    <th scope="col">F1-Score</th>
+                                    <th scope="col">Área sob a Curva ROC (AUC)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-start fw-bold text-neon-cyan">Adaline (Implementado do Zero)</td>
+                                    <td>{{ (metrics.adaline.accuracy * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.adaline.precision * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.adaline.recall * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.adaline.f1 * 100) | round(2) }}%</td>
+                                    <td class="fw-bold text-neon-cyan">{{ metrics.adaline.auc | round(4) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-start fw-bold text-neon-purple">Perceptron Multicamadas (MLP)</td>
+                                    <td>{{ (metrics.mlp.accuracy * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.mlp.precision * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.mlp.recall * 100) | round(2) }}%</td>
+                                    <td>{{ (metrics.mlp.f1 * 100) | round(2) }}%</td>
+                                    <td class="fw-bold text-neon-purple">{{ metrics.mlp.auc | round(4) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos de Avaliação -->
+            <h3 class="text-light mb-3 cyber-font">Gráficos de Avaliação (Exportados no Treino)</h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <p class="mb-2 fw-semibold text-secondary">Matriz de Confusão (Adaline)</p>
+                        <img src="{{ url_for('static', filename='images/adaline_confusion_matrix.png') }}" alt="Matriz de Confusão Adaline" class="chart-img">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <p class="mb-2 fw-semibold text-secondary">Matriz de Confusão (MLP)</p>
+                        <img src="{{ url_for('static', filename='images/mlp_confusion_matrix.png') }}" alt="Matriz de Confusão MLP" class="chart-img">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <p class="mb-2 fw-semibold text-secondary">Curvas ROC Comparativas</p>
+                        <img src="{{ url_for('static', filename='images/roc_curves.png') }}" alt="Curvas ROC" class="chart-img">
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="glass-card mb-4 text-center py-5">
+            <h3 class="text-neon-red mb-3">Aviso: Modelos e Métricas Indisponíveis</h3>
+            <p class="text-light mb-4">Os modelos de Machine Learning ainda não foram treinados, portanto os gráficos e dados de performance não podem ser exibidos no painel.</p>
+            <div class="p-3 bg-dark border border-secondary rounded d-inline-block text-start">
+                <code class="text-neon-cyan"># Execute no terminal para treinar os modelos e gerar os gráficos:</code><br>
+                <code class="text-light">python3 train.py</code>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Simulador de Previsão de Tráfego -->
+        <section class="glass-card" id="simulator-card">
+            <h2 class="text-neon-cyan mb-4">Simulador de Tráfego de Rede (Real-Time Classifier)</h2>
+            
+            <div class="row g-4">
+                
+                <!-- Formulário com Inputs -->
+                <div class="col-lg-8">
+                    <form id="simulator-form">
+                        
+                        <!-- Seleção do Modelo e Presets -->
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="model" class="form-label form-label-cyber">Modelo de Inteligência Artificial</label>
+                                <select id="model" class="form-select form-select-cyber">
+                                    <option value="mlp">Perceptron Multicamadas (MLP - Sklearn)</option>
+                                    <option value="adaline">Adaline (Implementado do Zero)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end gap-2">
+                                <button type="button" class="btn btn-cyber-secondary w-50" onclick="loadPreset('normal')">Carregar Normal</button>
+                                <button type="button" class="btn btn-cyber-secondary w-50 border-danger text-danger" onclick="loadPreset('attack')">Carregar Ataque</button>
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary my-4">
+
+                        <!-- Grupo 1: Características Básicas do Pacote -->
+                        <h4 class="text-neon-cyan mb-3">Métricas Físicas de Tráfego</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="packet_size" class="form-label form-label-cyber">Tamanho do Pacote (Normalizado)</label>
+                                <input type="number" step="any" id="packet_size" class="form-control-cyber w-100" min="0" max="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="mean_packet_size" class="form-label form-label-cyber">Tamanho Médio (Normalizado)</label>
+                                <input type="number" step="any" id="mean_packet_size" class="form-control-cyber w-100" min="0" max="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="inter_arrival_time" class="form-label form-label-cyber">Tempo Inter-Chegada (Norm.)</label>
+                                <input type="number" step="any" id="inter_arrival_time" class="form-control-cyber w-100" min="0" max="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="packet_count_5s" class="form-label form-label-cyber">Contagem de Pacotes (5s)</label>
+                                <input type="number" step="any" id="packet_count_5s" class="form-control-cyber w-100" min="0" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="spectral_entropy" class="form-label form-label-cyber">Entropia Espectral</label>
+                                <input type="number" step="any" id="spectral_entropy" class="form-control-cyber w-100" min="0" max="1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="frequency_band_energy" class="form-label form-label-cyber">Energia da Banda Wavelet</label>
+                                <input type="number" step="any" id="frequency_band_energy" class="form-control-cyber w-100" min="0" max="1" required>
+                            </div>
+                        </div>
+
+                        <!-- Grupo 2: Endereçamento e Portas -->
+                        <h4 class="text-neon-purple mb-3">Rotas de Rede e Endereçamento</h4>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label for="src_port" class="form-label form-label-cyber">Porta Origem</label>
+                                <input type="number" id="src_port" class="form-control-cyber w-100" min="0" max="65535" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dst_port" class="form-label form-label-cyber">Porta Destino</label>
+                                <input type="number" id="dst_port" class="form-control-cyber w-100" min="0" max="65535" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="protocol_type" class="form-label form-label-cyber">Protocolo de Transporte</label>
+                                <select id="protocol_type" class="form-select form-select-cyber">
+                                    <option value="TCP">TCP</option>
+                                    <option value="UDP">UDP</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="src_ip" class="form-label form-label-cyber">IP Origem</label>
+                                <select id="src_ip" class="form-select form-select-cyber">
+                                    <option value="192.168.1.2">192.168.1.2</option>
+                                    <option value="192.168.1.3">192.168.1.3</option>
+                                    <option value="Outro">Outro IP</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dst_ip" class="form-label form-label-cyber">IP Destino</label>
+                                <select id="dst_ip" class="form-select form-select-cyber">
+                                    <option value="192.168.1.5">192.168.1.5</option>
+                                    <option value="192.168.1.6">192.168.1.6</option>
+                                    <option value="Outro">Outro IP</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Grupo 3: Flags TCP -->
+                        <h4 class="text-neon-cyan mb-3">Flags TCP do Cabeçalho</h4>
+                        <div class="flag-btn-group mb-4">
+                            <div>
+                                <input type="checkbox" id="flag_fin" name="tcp_flags" value="FIN" class="flag-checkbox">
+                                <label for="flag_fin" class="flag-label">FIN</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="flag_syn" name="tcp_flags" value="SYN" class="flag-checkbox">
+                                <label for="flag_syn" class="flag-label">SYN</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="flag_syn_ack" name="tcp_flags" value="SYN-ACK" class="flag-checkbox">
+                                <label for="flag_syn_ack" class="flag-label">SYN-ACK</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-cyber-primary" id="submit-btn">Simular Previsão</button>
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- Painel de Resultados do Simulador (Dinâmico) -->
+                <div class="col-lg-4 d-flex flex-column">
+                    <label class="form-label form-label-cyber">Resultado do Diagnóstico</label>
+                    <div class="result-box d-flex flex-column justify-content-center align-items-center text-center flex-grow-1" id="result-box">
+                        
+                        <!-- Estado inicial -->
+                        <div id="result-placeholder" class="py-5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-shield-slash text-secondary mb-3 animate-pulse" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M1.093 3.093c-.496.19-.882.56-1.093 1.093A8.125 8.125 0 0 0 0 8c0 .713.067 1.416.196 2.1.222.843.834 1.573 1.638 1.956l.006.003c1.352.648 2.87 1.127 4.16 1.944a15.424 15.424 0 0 0 .808.5c.34.189.756.276 1.192.276.436 0 .852-.087 1.192-.276.285-.159.554-.326.808-.5 1.29-.817 2.808-1.296 4.16-1.944l.006-.003c.804-.383 1.416-1.113 1.638-1.956.13-.684.196-1.387.196-2.1 0-1.748-.403-3.5-1.093-4.907a.5.5 0 1 0-.894.448C14.73 4.92 15 6.42 15 8c0 .664-.06 1.32-.178 1.943-.16.608-.598 1.134-1.173 1.408l-.004.002c-1.282.614-2.735 1.066-4.015 1.88l-.004.002a14.423 14.423 0 0 1-.767.476.35.35 0 0 1-.358 0 14.417 14.417 0 0 1-.767-.476l-.004-.002c-1.28-.814-2.733-1.266-4.015-1.88l-.004-.002c-.575-.274-1.013-.8-1.173-1.408A7.127 7.127 0 0 1 1 8c0-1.58.27-3.08.907-4.457a.5.5 0 0 0-.814-.45z"/>
+                                <path fill-rule="evenodd" d="M14.354 1.646a.5.5 0 0 1 0 .708L2.354 14.354a.5.5 0 0 1-.708-.708L13.646 1.646a.5.5 0 0 1 .708 0z"/>
+                            </svg>
+                            <p class="text-secondary">Pronto para Simulação</p>
+                            <span class="text-muted d-block small">Ajuste os parâmetros ao lado e clique em "Simular Previsão".</span>
+                        </div>
+
+                        <!-- Estado de Exibição do Resultado -->
+                        <div id="result-details" class="d-none w-100 py-3">
+                            <span id="model-used" class="model-indicator indicator-mlp mb-3">Model</span>
+                            <div class="my-4">
+                                <h3 id="prediction-text" class="text-neon-cyan fs-2">Normal</h3>
+                            </div>
+                            <hr class="border-secondary my-3">
+                            <p id="probability-text" class="fs-5 text-light">Nível de Confiança: --%</p>
+                            <span class="text-muted small mt-2 d-block">Previsão em tempo real gerada por feedforward linear e inferência neuronal.</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="container text-center mt-5 text-secondary border-top border-secondary pt-3">
+        <p class="small">Desenvolvido para fins de estudo acadêmico em Inteligência Artificial e Redes de Sistemas Embarcados.</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Lógica de interação AJAX -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
